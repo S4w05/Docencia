@@ -110,7 +110,9 @@ $("remove-subject").onclick = async () => {
 
 function subjectRules() {
   const state = activeSheetData();
-  return state.rules[record.subjectId] ??= {planned: "3", partial: "50", semester: "50"};
+  const rules = state.rules[record.subjectId] ??= {planned: "3", partial: "50", semester: "50"};
+  rules.modulesPerDay ??= "1"; // Borradores anteriores: una falta por sesión.
+  return rules;
 }
 
 function scoreInPoints(item, row) {
@@ -139,8 +141,8 @@ function subjectSummary() {
     ? values.reduce((sum, value) => sum + value, 0) / values.length : null;
   const heading = ["Alumno", ...periods.flatMap(item => {
     const title = item.period.trim() || "Periodo sin nombre";
-    return [title + " · Nota / 100", title + " · Presentes", title + " · Faltas"];
-  }), "Presentes totales", "Faltas totales", "Parciales / " + (Number.isFinite(partial) ? partial : "—"),
+    return [title + " · Nota / 100", title + " · Presentes (días)", title + " · Faltas (módulos)"];
+  }), "Presentes totales (días)", "Faltas totales (módulos)", "Parciales / " + (Number.isFinite(partial) ? partial : "—"),
     "Semestral / " + (Number.isFinite(semester) ? semester : "—"), "Final / 100"];
   const days = periods.map(item => item.sessions.filter(day => day.date));
   const values = students.map(student => {

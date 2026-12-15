@@ -16,7 +16,7 @@ from zipfile import ZIP_DEFLATED, ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
 ELECTRON = "v45.4.1"
-WEB = ("index.html", "attendance.css", "attendance.js", "periods.js", "Docencia.png")
+WEB = ("index.html", "attendance.css", "attendance-math.js", "attendance.js", "periods.js", "Docencia.png")
 DESKTOP = ("main.cjs", "preload.cjs", "store.cjs")
 
 

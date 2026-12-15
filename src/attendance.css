@@ -5,6 +5,7 @@
 .switcher button[aria-pressed="true"]{background:#146052;color:#fff;border-color:#146052;font-weight:680}
 .grade-options{margin-bottom:.8rem}
 #session-controls input,#session-controls select{width:min(100%,14rem)}
+#session-controls #modules-per-day{width:6rem}
 #attendance .sheet{max-height:59vh}
 #attendance-grid{width:100%}
 #attendance-grid th:first-child{width:42%;max-width:22rem}

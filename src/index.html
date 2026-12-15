@@ -106,6 +106,7 @@ main{max-width:1390px;margin:0 auto;padding:clamp(1rem,4vw,3rem)}.title{display:
     <div class="panel-body fields" id="session-controls">
       <label>Sesión<select id="sessions"></select></label>
       <label>Fecha<input type="date" id="session-date"></label>
+      <label>Módulos por día<input type="number" id="modules-per-day" class="short" min="1" max="24" step="1" title="Se aplica a todos los días y periodos de esta materia"></label>
       <button type="button" id="add-session">+ Agregar día</button>
       <button type="button" id="remove-session">Quitar día</button>
       <button type="button" id="all-present">Marcar pendientes como presentes</button>
@@ -730,6 +731,7 @@ $("add").onclick = () => {
   $("rubrics").lastElementChild.querySelector("input").select();
 };
 </script>
+<script src="attendance-math.js"></script>
 <script src="periods.js"></script>
 <script src="attendance.js"></script>
 </body>

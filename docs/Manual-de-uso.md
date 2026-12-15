@@ -16,8 +16,10 @@ Docencia lleva listas de alumnos, asistencias y calificaciones por materia y per
 
 ## Pasar asistencia
 
-1. Elige la materia y el periodo. En **Asistencia diaria**, fija la fecha y marca **Presente** o **Falta** para cada estudiante.
-2. Si vuelves a pulsar la opción marcada, la asistencia queda pendiente. Usa **Quitar día** para retirar una sesión.
+1. Elige la materia y el periodo. En **Asistencia diaria**, fija la fecha.
+2. Junto a la fecha, indica **Módulos por día** (de 1 a 24). Es un ajuste de la **materia**, compartido por todos sus días y periodos; se guarda automáticamente. Las listas anteriores usan 1 módulo si no se ha indicado otro valor.
+3. Marca **Presente** o **Falta** para cada estudiante. Cada **Falta** cuenta tantos módulos como hayas configurado: si el día equivale a 3 módulos, dos días con falta suman 6 faltas. Los **Presentes** y **Pendientes** siguen contándose por días. Si cambias los módulos, se recalculan también las faltas ya registradas en esa materia.
+4. Si vuelves a pulsar la opción marcada, la asistencia queda pendiente. Usa **Quitar día** para retirar una sesión.
 
 ## Capturar calificaciones
 
@@ -26,7 +28,7 @@ Docencia lleva listas de alumnos, asistencias y calificaciones por materia y per
 
 ## Exportar a Excel
 
-Abre **Vista previa** para revisar las tablas. Pulsa **Descargar Excel** y elige dónde guardar la copia. Cuando Docencia reconoce la plantilla institucional, llena el periodo, las calificaciones y el total de faltas. El libro también puede incluir hojas con la asistencia diaria y el recuento de la materia.
+Abre **Vista previa** para revisar las tablas. Pulsa **Descargar Excel** y elige dónde guardar la copia. Cuando Docencia reconoce la plantilla institucional, llena el periodo, las calificaciones y el total de faltas ponderadas por módulos. El libro también puede incluir hojas con la asistencia diaria y el recuento de la materia.
 
 ## Administrar tus listas
 
