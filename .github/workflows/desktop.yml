@@ -2,6 +2,16 @@ name: Compilar Docencia para macOS, Windows y Linux
 
 on:
   workflow_dispatch:
+    inputs:
+      publish_release:
+        description: Publicar la versión 1.4.0 después de verificar todos los paquetes
+        type: boolean
+        default: false
+  push:
+    branches: [main]
+    paths:
+      - src/Info.plist
+      - desktop/package.json
 
 permissions:
   contents: read
@@ -33,7 +43,7 @@ jobs:
             architecture: arm64
     steps:
       - uses: actions/checkout@v7.0.1
-      - name: Probar el almacenamiento local
+      - name: Probar asistencia y almacenamiento local
         run: node --test desktop/store.test.cjs desktop/attendance.test.cjs
       - name: Crear paquete portable
         env:
@@ -63,6 +73,8 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7.0.1
+      - name: Probar asistencia y almacenamiento local
+        run: node --test desktop/store.test.cjs desktop/attendance.test.cjs
       - name: Crear y verificar el instalador universal
         shell: bash
         run: |
@@ -77,8 +89,54 @@ jobs:
           payload=build/installer-check/Payload/Docencia.app
           test "$(xcrun lipo -archs "$payload/Contents/MacOS/Docencia" | tr ' ' '\n' | sort | paste -sd ' ' -)" = 'arm64 x86_64'
           codesign --verify --strict "$payload"
+          mkdir -p build/dmg-root
+          ditto "$app" build/dmg-root/Docencia.app
+          ln -s /Applications build/dmg-root/Applications
+          dmg="build/portable/Docencia-$version-macOS-Universal.dmg"
+          hdiutil create -volname Docencia -srcfolder build/dmg-root -format UDZO -ov "$dmg"
+          hdiutil verify "$dmg"
       - uses: actions/upload-artifact@v7.0.2
         with:
           name: Docencia-macOS-Universal
-          path: build/portable/*.pkg
+          path: |
+            build/portable/*.pkg
+            build/portable/*.dmg
           if-no-files-found: error
+
+  release:
+    name: Publicar Docencia 1.4.0
+    needs: [desktop, macos]
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.publish_release == true)
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: write
+    concurrency:
+      group: docencia-release-1.4.0
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: Docencia-*
+          path: release
+          merge-multiple: true
+      - name: Validar paquetes y publicar
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_COMMIT: ${{ github.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          version=$(node -p 'require("./desktop/package.json").version')
+          test "$version" = 1.4.0
+          for file in "Docencia-$version-macOS-Universal.dmg" "Docencia-$version-macOS-Universal.pkg" "Docencia-$version-Windows-x64.zip" "Docencia-$version-Windows-arm64.zip" "Docencia-$version-Linux-x64.tar.gz" "Docencia-$version-Linux-arm64.tar.gz"; do
+            test -s "release/$file"
+          done
+          cp docs/Manual-de-uso.md "release/Docencia-$version-Manual-de-uso.md"
+          (cd release && sha256sum Docencia-* > SHA256SUMS.txt)
+          tag="v$version"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "Ya existe $tag. No se sobrescribirá una publicación existente."
+            exit 1
+          fi
+          gh release create "$tag" release/* --target "$RELEASE_COMMIT" --title "Docencia $version" --notes-file docs/Release-1.4.0.md

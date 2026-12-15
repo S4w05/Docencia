@@ -4,7 +4,7 @@ Docencia lleva listas de alumnos, asistencias y calificaciones por materia y per
 
 ## Instalar y abrir
 
-- **Mac.** Abre el instalador universal `.pkg`. Funciona con Apple Silicon e Intel en macOS 15 o posterior. El paquete carece de firma Developer ID y de notarización de Apple.
+- **Mac.** Cierra Docencia, abre el DMG universal y arrastra Docencia a Aplicaciones, sustituyendo la versión anterior; también puedes usar el instalador universal `.pkg`. Funciona con Apple Silicon e Intel en macOS 15 o posterior. El paquete carece de firma Developer ID y de notarización de Apple.
 - **Windows.** Extrae todo el ZIP y abre `Docencia.exe` dentro de la carpeta extraída.
 - **Linux.** Extrae el archivo `.tar.gz` y abre `docencia` dentro de la carpeta extraída.
 
