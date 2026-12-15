@@ -12,6 +12,8 @@ on:
     paths:
       - src/Info.plist
       - desktop/package.json
+      - scripts/build-macos.sh
+      - .github/workflows/desktop.yml
 
 permissions:
   contents: read
@@ -78,7 +80,7 @@ jobs:
       - name: Crear y verificar el instalador universal
         shell: bash
         run: |
-          ./scripts/build-macos.sh universal
+          bash scripts/build-macos.sh universal
           app=build/Docencia.app
           version=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$app/Contents/Info.plist")
           mkdir -p build/installer-root build/portable
