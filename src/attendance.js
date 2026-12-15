@@ -182,9 +182,7 @@ const isoToday = () => {
 };
 
 function tallies(student, days) {
-  const presents = days.filter(day => day.marks[student.row] === "P").length;
-  const absences = days.filter(day => day.marks[student.row] === "F").length;
-  return {presents, absences, pending: days.length - presents - absences};
+  return attendanceTallies(student, days, subjectRules().modulesPerDay);
 }
 
 function renderAttendance(focus = null) {
@@ -193,18 +191,20 @@ function renderAttendance(focus = null) {
   const days = datedSessions();
   const todayMarks = students.filter(student => day.marks[student.row]).length;
   $("attendance-summary").textContent = todayMarks + " de " + students.length + " marcados en esta sesión · " +
-    days.length + " sesiones fechadas de " + record.sessions.length + " disponibles";
+    days.length + " sesiones fechadas de " + record.sessions.length + " disponibles · " +
+    subjectRules().modulesPerDay + " módulos por falta";
   $("sessions").replaceChildren(...record.sessions.map((entry, index) =>
     new Option(entry.date ? displayDate(entry.date) : "Sin fecha · Espacio " + (index + 1), index)));
   $("sessions").value = record.day;
   $("session-date").value = day.date;
+  $("modules-per-day").value = subjectRules().modulesPerDay;
   $("all-present").disabled = !day.date || todayMarks === students.length;
   $("add-session").disabled = record.sessions.length >= 16378;
   $("remove-session").disabled = record.sessions.length === 1 && !day.date;
 
   const head = element("thead");
   const headings = element("tr");
-  for (const title of ["Alumno", "Esta sesión", "Presentes", "Faltas"]) {
+  for (const title of ["Alumno", "Esta sesión", "Presentes (días)", "Faltas (módulos)"]) {
     const cell = element("th", title);
     cell.scope = "col";
     headings.append(cell);
@@ -264,6 +264,18 @@ $("remove-session").onclick = async () => {
   record.sessions.splice(record.day, 1);
   if (!record.sessions.length) record.sessions.push(newSession());
   record.day = Math.min(record.day, record.sessions.length - 1);
+  attendanceChanged();
+};
+$("modules-per-day").onchange = () => {
+  const proposed = Number($("modules-per-day").value);
+  if (!Number.isSafeInteger(proposed) || proposed < 1 || proposed > 24) {
+    $("modules-per-day").value = subjectRules().modulesPerDay;
+    notice("Indica un número entero de módulos entre 1 y 24.", true);
+    return;
+  }
+  const modules = String(proposed);
+  if (subjectRules().modulesPerDay === modules) return;
+  subjectRules().modulesPerDay = modules;
   attendanceChanged();
 };
 $("session-date").onchange = () => {
@@ -438,7 +450,8 @@ function extraAttendanceXML(ns, days, grades, dateStyle) {
   const group = rosterGroup();
   addRow(1, ["", ["Asistencia diaria", record.label.trim() || "Materia", group, periodName()].filter(Boolean).join(" · ")]);
   addRow(2, ["", "P = presente · F = falta · Celda vacía = pendiente"]);
-  addRow(4, ["No.", "Alumno", "Presentes", "Faltas", "Pendientes", "Calificación", ...days.map(day => displayDate(day.date))]);
+  addRow(3, ["", "Módulos por día: " + subjectRules().modulesPerDay + " · Cada F cuenta esa cantidad de faltas"]);
+  addRow(4, ["No.", "Alumno", "Presentes (días)", "Faltas (módulos)", "Pendientes (días)", "Calificación", ...days.map(day => displayDate(day.date))]);
   students.forEach((student, index) => {
     const sums = tallies(student, days);
     addRow(5 + index, [index + 1, student.name, sums.presents, sums.absences, sums.pending,
@@ -536,7 +549,7 @@ function renderPreview(view) {
     headers = summary.heading;
     values = summary.values.map(row => row.map(value => typeof value === "number" ? rounded(value, 2) : value ?? ""));
   } else if (view === "detail") {
-    headers = [...headerStart, "Presentes", "Faltas", "Pendientes", "Calificación", ...days.map(day => displayDate(day.date))];
+    headers = [...headerStart, "Presentes (días)", "Faltas (módulos)", "Pendientes (días)", "Calificación", ...days.map(day => displayDate(day.date))];
     values = students.map(student => {
       const {presents, absences, pending} = tallies(student, days);
       return [student.name, presents, absences, pending, grades.get(student.row) ?? student.original,
@@ -564,7 +577,7 @@ function renderPreview(view) {
   const context = [record.label, rosterGroup(), periodName()].filter(Boolean).join(" · ");
   $("preview-note").textContent = [context,
     view === "official" && sheet.attendanceLayout ? "La hoja institucional muestra hasta 23 fechas. Total faltas incluye todas." : "",
-    view === "summary" ? "" : "P = presente · F = falta"].filter(Boolean).join(" | ");
+    view === "summary" ? "" : "P = presente · F = falta · Cada F cuenta " + subjectRules().modulesPerDay + " módulos"].filter(Boolean).join(" | ");
   const head = element("thead");
   const tr = element("tr");
   tr.append(...headers.map(title => element("th", title)));

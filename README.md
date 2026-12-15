@@ -15,7 +15,7 @@ Ambas ediciones guardan localmente las listas, asistencias y calificaciones, y p
 
 ### Generar los paquetes
 
-Ejecuta el flujo **Compilar Docencia para macOS, Windows y Linux** en la pestaña [Actions](https://github.com/S4w05/Docencia/actions/workflows/desktop.yml). El flujo genera un instalador universal para Mac y empaqueta Windows y Linux para x64 y arm64.
+Ejecuta el flujo **Compilar Docencia para macOS, Windows y Linux** en la pestaña [Actions](https://github.com/S4w05/Docencia/actions/workflows/desktop.yml). El flujo genera un DMG y un PKG universales para Mac y empaqueta Windows y Linux para x64 y arm64.
 
 También puedes generarlos con Python 3.10 o posterior y la CLI de GitHub. Por ejemplo, desde Linux para conservar los permisos del ejecutable:
 
@@ -57,7 +57,7 @@ Usa un archivo `.xlsx` con una columna **Nombres**, **Alumno** o **Estudiantes**
 
 Añade los periodos que necesites dentro de cada materia. En **Recuento de materia**, define cuántos parciales están previstos y reparte 100 puntos entre parciales y semestral. La configuración inicial prevé tres parciales y asigna 50 puntos a cada bloque. Las notas se capturan sobre 100. Por ejemplo, con parciales de 80, 90 y 100 y un semestral de 92, el resultado es 45 + 46 = **91/100**.
 
-Cada periodo conserva su asistencia. La hoja institucional exporta la calificación y faltas del periodo seleccionado. La hoja **Recuento de materia** reúne las notas de todos los periodos, sus asistencias y la nota final cuando está completa.
+Cada periodo conserva su asistencia. Junto a la fecha del pase de lista se configura **Módulos por día** para la materia (1–24): el valor permanece igual en todos sus días y periodos y cada «F» suma esa cantidad de faltas. Los borradores anteriores usan 1 por defecto; cambiar el valor recalcula las faltas existentes sin modificar las marcas de asistencia. La hoja institucional exporta la calificación y faltas ponderadas del periodo seleccionado. La hoja **Recuento de materia** reúne las notas de todos los periodos, sus asistencias y la nota final cuando está completa.
 
 ## Código y licencia
 
